@@ -33,25 +33,32 @@ def get_css(dark):
             --black: #F0EBE0;
             --red: #E63946;
             --gold: #F4A261;
-            --muted: #6A6A6A;
+            --muted: #888888;
             --card-bg: #1A1A1A;
             --border: #2A2A2A;
             --input-bg: #1A1A1A;
             --fixed-bg: #222222;
             --tag-bg: #222222;
+            --text: #F0EBE0;
         }
-        html, body, [data-testid="stAppViewContainer"] {
-            background-color: var(--bg) !important;
-        }
-        .bingo-cell { color: var(--black); background: var(--card-bg); }
-        .player-card { background: var(--card-bg); }
+        html, body, [data-testid="stAppViewContainer"] { background-color: #0F0F0F !important; }
+        .bingo-cell { color: #F0EBE0 !important; background: #1A1A1A !important; }
+        .player-card { background: #1A1A1A !important; }
         .stTextInput > div > div > input,
         .stTextArea > div > div > textarea,
         .stNumberInput > div > div > input {
-            background: var(--input-bg) !important;
-            color: var(--black) !important;
+            background: #1A1A1A !important;
+            color: #F0EBE0 !important;
+            border-color: #2A2A2A !important;
         }
-        p, span, label, .stMarkdown, .stCaption { color: var(--black) !important; }
+        /* All text elements in dark mode */
+        p, span, div, label, .stMarkdown p, .stCaption,
+        [data-testid="stMarkdownContainer"] p,
+        [data-testid="stMarkdownContainer"] span,
+        .stTextInput label, .stNumberInput label, .stCheckbox label,
+        [data-baseweb="checkbox"] span { color: #F0EBE0 !important; }
+        h1, h2, h3, h4 { color: #F0EBE0 !important; }
+        [data-testid="stMetricLabel"] > div, [data-testid="stMetricValue"] > div { color: #F0EBE0 !important; }
         """
     else:
         return """
@@ -60,18 +67,32 @@ def get_css(dark):
             --black: #0A0A0A;
             --red: #E63946;
             --gold: #F4A261;
-            --muted: #8A8A8A;
+            --muted: #555555;
             --card-bg: #FFFFFF;
-            --border: #E0DBD1;
+            --border: #C8C3BB;
             --input-bg: #FFFFFF;
-            --fixed-bg: #F8F5F0;
-            --tag-bg: #F0EDE8;
+            --fixed-bg: #EDE9E2;
+            --tag-bg: #E8E4DC;
+            --text: #0A0A0A;
         }
-        html, body, [data-testid="stAppViewContainer"] {
-            background-color: var(--bg) !important;
+        html, body, [data-testid="stAppViewContainer"] { background-color: #F5F0E8 !important; }
+        .bingo-cell { color: #0A0A0A !important; background: white !important; }
+        .player-card { background: white !important; }
+        .stTextInput > div > div > input,
+        .stTextArea > div > div > textarea,
+        .stNumberInput > div > div > input {
+            background: white !important;
+            color: #0A0A0A !important;
+            border-color: #C8C3BB !important;
         }
-        .bingo-cell { color: var(--black); background: white; }
-        .player-card { background: white; }
+        /* All text elements in light mode — force dark so they show on cream */
+        p, span, div, label, .stMarkdown p, .stCaption,
+        [data-testid="stMarkdownContainer"] p,
+        [data-testid="stMarkdownContainer"] span,
+        .stTextInput label, .stNumberInput label, .stCheckbox label,
+        [data-baseweb="checkbox"] span { color: #0A0A0A !important; }
+        h1, h2, h3, h4 { color: #0A0A0A !important; }
+        [data-testid="stMetricLabel"] > div, [data-testid="stMetricValue"] > div { color: #0A0A0A !important; }
         """
 
 st.markdown(f"""
@@ -87,11 +108,12 @@ h1, h2, h3 {{ font-family: 'Bebas Neue', sans-serif; letter-spacing: 0.05em; col
 
 .main-title {{
     font-family: 'Bebas Neue', sans-serif;
-    font-size: clamp(3rem, 8vw, 7rem);
+    font-size: clamp(1.8rem, 6vw, 5rem);
     color: var(--black);
-    line-height: 0.9;
-    letter-spacing: -0.01em;
+    line-height: 1;
+    letter-spacing: 0.02em;
     margin-bottom: 0;
+    white-space: nowrap;
 }}
 .main-subtitle {{
     font-family: 'Space Mono', monospace;
@@ -447,8 +469,7 @@ def render_header():
 
     st.markdown("""
     <div style="padding: 1rem 0 1rem 0;">
-        <p class="main-title">NOT ON<br>MY BINGO</p>
-        <p class="main-subtitle">✦ Your predictions. Your rules. ✦</p>
+        <p class="main-title">NOT ON MY BINGO</p>
     </div>
     """, unsafe_allow_html=True)
 
