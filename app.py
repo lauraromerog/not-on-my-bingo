@@ -21,49 +21,88 @@ def get_supabase():
 
 supabase = get_supabase()
 
-# ── CSS ─────────────────────────────────────────────────────────────────────
-st.markdown("""
+# ── Dark mode state ──────────────────────────────────────────────────────────
+if "dark_mode" not in st.session_state:
+    st.session_state.dark_mode = False
+
+def get_css(dark):
+    if dark:
+        return """
+        :root {
+            --bg: #0F0F0F;
+            --black: #F0EBE0;
+            --red: #E63946;
+            --gold: #F4A261;
+            --muted: #6A6A6A;
+            --card-bg: #1A1A1A;
+            --border: #2A2A2A;
+            --input-bg: #1A1A1A;
+            --fixed-bg: #222222;
+            --tag-bg: #222222;
+        }
+        html, body, [data-testid="stAppViewContainer"] {
+            background-color: var(--bg) !important;
+        }
+        .bingo-cell { color: var(--black); background: var(--card-bg); }
+        .player-card { background: var(--card-bg); }
+        .stTextInput > div > div > input,
+        .stTextArea > div > div > textarea,
+        .stNumberInput > div > div > input {
+            background: var(--input-bg) !important;
+            color: var(--black) !important;
+        }
+        p, span, label, .stMarkdown, .stCaption { color: var(--black) !important; }
+        """
+    else:
+        return """
+        :root {
+            --bg: #F5F0E8;
+            --black: #0A0A0A;
+            --red: #E63946;
+            --gold: #F4A261;
+            --muted: #8A8A8A;
+            --card-bg: #FFFFFF;
+            --border: #E0DBD1;
+            --input-bg: #FFFFFF;
+            --fixed-bg: #F8F5F0;
+            --tag-bg: #F0EDE8;
+        }
+        html, body, [data-testid="stAppViewContainer"] {
+            background-color: var(--bg) !important;
+        }
+        .bingo-cell { color: var(--black); background: white; }
+        .player-card { background: white; }
+        """
+
+st.markdown(f"""
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&family=Space+Mono:wght@400;700&display=swap');
 
-:root {
-    --cream: #F5F0E8;
-    --black: #0A0A0A;
-    --red: #E63946;
-    --gold: #F4A261;
-    --muted: #8A8A8A;
-    --card-bg: #FFFFFF;
-    --border: #E0DBD1;
-}
+{get_css(st.session_state.dark_mode)}
 
-html, body, [data-testid="stAppViewContainer"] {
-    background-color: var(--cream) !important;
-    font-family: 'DM Sans', sans-serif;
-}
+font-family: 'DM Sans', sans-serif;
+[data-testid="stHeader"] {{ background: transparent !important; }}
 
-[data-testid="stHeader"] { background: transparent !important; }
-[data-testid="stSidebar"] { background: var(--black) !important; }
+h1, h2, h3 {{ font-family: 'Bebas Neue', sans-serif; letter-spacing: 0.05em; color: var(--black); }}
 
-h1, h2, h3 { font-family: 'Bebas Neue', sans-serif; letter-spacing: 0.05em; }
-
-.main-title {
+.main-title {{
     font-family: 'Bebas Neue', sans-serif;
     font-size: clamp(3rem, 8vw, 7rem);
     color: var(--black);
     line-height: 0.9;
     letter-spacing: -0.01em;
     margin-bottom: 0;
-}
-.main-subtitle {
+}}
+.main-subtitle {{
     font-family: 'Space Mono', monospace;
     font-size: 0.75rem;
     color: var(--muted);
     text-transform: uppercase;
     letter-spacing: 0.2em;
     margin-top: 0.5rem;
-}
+}}
 
-.theme-card {
+.theme-card {{
     background: var(--card-bg);
     border: 1.5px solid var(--border);
     border-radius: 12px;
@@ -72,54 +111,54 @@ h1, h2, h3 { font-family: 'Bebas Neue', sans-serif; letter-spacing: 0.05em; }
     transition: box-shadow 0.2s;
     position: relative;
     overflow: hidden;
-}
-.theme-card:hover { box-shadow: 4px 4px 0px var(--black); }
-.theme-card::before {
+}}
+.theme-card:hover {{ box-shadow: 4px 4px 0px var(--black); }}
+.theme-card::before {{
     content: '';
     position: absolute;
     top: 0; left: 0; right: 0;
     height: 3px;
     background: linear-gradient(90deg, var(--red), var(--gold));
-}
-.theme-name {
+}}
+.theme-name {{
     font-family: 'Bebas Neue', sans-serif;
     font-size: 1.8rem;
     color: var(--black);
     margin: 0;
-}
-.theme-meta {
+}}
+.theme-meta {{
     font-family: 'Space Mono', monospace;
     font-size: 0.65rem;
     color: var(--muted);
     text-transform: uppercase;
     letter-spacing: 0.15em;
-}
-.theme-stats {
+}}
+.theme-stats {{
     display: flex;
     gap: 1.5rem;
     margin-top: 0.75rem;
-}
-.stat-item { text-align: center; }
-.stat-num {
+}}
+.stat-item {{ text-align: center; }}
+.stat-num {{
     font-family: 'Bebas Neue', sans-serif;
     font-size: 2rem;
     color: var(--red);
     line-height: 1;
-}
-.stat-label {
+}}
+.stat-label {{
     font-family: 'Space Mono', monospace;
     font-size: 0.6rem;
     color: var(--muted);
     text-transform: uppercase;
-}
+}}
 
-.bingo-grid {
+.bingo-grid {{
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     gap: 6px;
     margin: 1rem 0;
-}
-.bingo-cell {
+}}
+.bingo-cell {{
     aspect-ratio: 1;
     border: 1.5px solid var(--border);
     border-radius: 8px;
@@ -130,68 +169,66 @@ h1, h2, h3 { font-family: 'Bebas Neue', sans-serif; letter-spacing: 0.05em; }
     padding: 8px;
     font-size: 0.7rem;
     font-weight: 500;
-    color: var(--black);
-    background: white;
     cursor: pointer;
     transition: all 0.15s;
     line-height: 1.2;
     word-break: break-word;
     hyphens: auto;
-}
-.bingo-cell.checked {
-    background: var(--black);
-    color: white;
+}}
+.bingo-cell.checked {{
+    background: var(--black) !important;
+    color: {'#0F0F0F' if st.session_state.dark_mode else 'white'} !important;
     border-color: var(--black);
     position: relative;
-}
-.bingo-cell.checked::after {
+}}
+.bingo-cell.checked::after {{
     content: '✓';
     position: absolute;
     top: 4px;
     right: 6px;
     font-size: 0.6rem;
     color: var(--gold);
-}
-.bingo-cell.center-free {
-    background: linear-gradient(135deg, var(--red), var(--gold));
-    color: white;
+}}
+.bingo-cell.center-free {{
+    background: linear-gradient(135deg, var(--red), var(--gold)) !important;
+    color: white !important;
     border-color: transparent;
     font-family: 'Bebas Neue', sans-serif;
     font-size: 1rem;
     letter-spacing: 0.1em;
-}
-.bingo-cell.fixed {
-    background: #F8F5F0;
-}
+}}
+.bingo-cell.fixed {{
+    background: var(--fixed-bg);
+}}
 
-.player-card {
-    background: white;
+.player-card {{
     border: 1.5px solid var(--border);
     border-radius: 12px;
     padding: 1.25rem;
     margin-bottom: 0.75rem;
-}
-.player-name {
+}}
+.player-name {{
     font-family: 'Bebas Neue', sans-serif;
     font-size: 1.4rem;
+    color: var(--black);
     margin: 0 0 0.25rem 0;
-}
-.progress-bar-bg {
+}}
+.progress-bar-bg {{
     background: var(--border);
     border-radius: 99px;
     height: 6px;
     overflow: hidden;
-}
-.progress-bar-fill {
+}}
+.progress-bar-fill {{
     height: 100%;
     border-radius: 99px;
     background: linear-gradient(90deg, var(--red), var(--gold));
     transition: width 0.4s ease;
-}
+}}
 
-.tag-fixed {
+.tag-fixed {{
     display: inline-block;
-    background: #F0EDE8;
+    background: var(--tag-bg);
     border: 1px solid var(--border);
     border-radius: 99px;
     padding: 2px 8px;
@@ -200,15 +237,15 @@ h1, h2, h3 { font-family: 'Bebas Neue', sans-serif; letter-spacing: 0.05em; }
     color: var(--muted);
     margin-right: 4px;
     margin-bottom: 4px;
-}
+}}
 
-.divider {
+.divider {{
     border: none;
     border-top: 1.5px solid var(--border);
     margin: 2rem 0;
-}
+}}
 
-.badge-bingo {
+.badge-bingo {{
     display: inline-block;
     background: var(--red);
     color: white;
@@ -219,10 +256,18 @@ h1, h2, h3 { font-family: 'Bebas Neue', sans-serif; letter-spacing: 0.05em; }
     border-radius: 4px;
     margin-left: 8px;
     vertical-align: middle;
-}
+}}
+
+/* Theme toggle button */
+.toggle-btn-wrapper {{
+    position: fixed;
+    top: 1rem;
+    right: 1rem;
+    z-index: 9999;
+}}
 
 /* Streamlit overrides */
-.stButton > button {
+.stButton > button {{
     font-family: 'Space Mono', monospace;
     font-size: 0.75rem;
     font-weight: 700;
@@ -231,33 +276,37 @@ h1, h2, h3 { font-family: 'Bebas Neue', sans-serif; letter-spacing: 0.05em; }
     border-radius: 8px;
     border: 1.5px solid var(--black);
     background: var(--black);
-    color: white;
+    color: {'#0F0F0F' if st.session_state.dark_mode else 'white'};
     padding: 0.5rem 1.25rem;
     transition: all 0.15s;
-}
-.stButton > button:hover {
-    background: var(--red);
-    border-color: var(--red);
-    color: white;
-}
+}}
+.stButton > button:hover {{
+    background: var(--red) !important;
+    border-color: var(--red) !important;
+    color: white !important;
+}}
 .stTextInput > div > div > input,
-.stTextArea > div > div > textarea {
+.stTextArea > div > div > textarea {{
     border-radius: 8px;
     border: 1.5px solid var(--border);
     font-family: 'DM Sans', sans-serif;
-    background: white;
-}
+}}
 .stTextInput > div > div > input:focus,
-.stTextArea > div > div > textarea:focus {
+.stTextArea > div > div > textarea:focus {{
     border-color: var(--black) !important;
     box-shadow: none !important;
-}
-.stNumberInput > div > div > input {
+}}
+.stNumberInput > div > div > input {{
     border-radius: 8px;
     border: 1.5px solid var(--border);
     font-family: 'DM Sans', sans-serif;
-}
-[data-testid="stCheckbox"] { margin-bottom: 0.25rem; }
+}}
+[data-testid="stCheckbox"] {{ margin-bottom: 0.25rem; }}
+
+/* Metric labels */
+[data-testid="stMetricLabel"], [data-testid="stMetricValue"] {{
+    color: var(--black) !important;
+}}
 </style>
 """, unsafe_allow_html=True)
 
@@ -388,8 +437,16 @@ def build_cells_template(theme):
 # ── Views ─────────────────────────────────────────────────────────────────────
 
 def render_header():
+    # Dark mode toggle — top right
+    col_spacer, col_toggle = st.columns([10, 1])
+    with col_toggle:
+        icon = "☀️" if st.session_state.dark_mode else "🌙"
+        if st.button(icon, key="dark_mode_toggle", help="Cambiar modo claro/oscuro"):
+            st.session_state.dark_mode = not st.session_state.dark_mode
+            st.rerun()
+
     st.markdown("""
-    <div style="padding: 2rem 0 1rem 0;">
+    <div style="padding: 1rem 0 1rem 0;">
         <p class="main-title">NOT ON<br>MY BINGO</p>
         <p class="main-subtitle">✦ Your predictions. Your rules. ✦</p>
     </div>
